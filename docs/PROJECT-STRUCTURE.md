@@ -29,6 +29,8 @@ github-token-utilities/
 │   ├── shells.test.mjs      # generated files loaded in real bash/zsh/sh/dash/ksh/fish/csh/tcsh/pwsh
 │   ├── release.test.mjs     # release notes extraction and tag/version guard
 │   └── docs.test.mjs        # every Markdown link, anchor and footnote resolves; naming convention
+├── AGENTS.md                # rules for AI coding tools; CLAUDE.md imports it
+├── CLAUDE.md
 ├── docs/                    # all documentation except README.md (UPPERCASE names)
 │   ├── QUICKSTART.md, INSTALLATION.md
 │   ├── GENERATE.md, AUDIT.md, ROTATE.md, STORE.md, REVOKE.md, AGENT-SKILLS.md
