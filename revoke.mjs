@@ -4,7 +4,6 @@ import os from 'os';
 import path from 'path';
 import fs from 'fs';
 import readline from 'readline';
-import { spawn } from 'child_process';
 import {
   ENV_FORMATS,
   defaultEnvFile,
@@ -14,6 +13,7 @@ import {
   isSafeEnvValue,
   keysHoldingToken,
   maskToken,
+  openBrowser,
   readEnvAssignment,
   removeEnvAssignments,
   restrictToOwner,
@@ -109,21 +109,6 @@ function readStdin() {
     process.stdin.on('end', () => resolve(data.trim()));
     process.stdin.on('error', reject);
   });
-}
-
-function openBrowser(url) {
-  const [cmd, args] =
-    process.platform === 'darwin' ? ['open', [url]]
-      : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
-        : ['xdg-open', [url]];
-  try {
-    const child = spawn(cmd, args, { stdio: 'ignore', detached: true });
-    child.on('error', () => {});
-    child.unref();
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function settingsUrl(token) {

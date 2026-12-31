@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ageStatus,
+  browserCommand,
   buildClassicUrl,
   buildFineGrainedUrl,
   expiryStatus,
@@ -192,6 +193,25 @@ test('upsertEnvToken supports fish and PowerShell', () => {
 test('upsertEnvToken refuses shell metacharacters and bad names', () => {
   assert.throws(() => upsertEnvToken('', { primary: 'GITHUB_TOKEN', value: 'x;rm -rf ~' }), /Refusing/);
   assert.throws(() => upsertEnvToken('', { primary: 'BAD-NAME', value: T }), /Invalid/);
+});
+
+test('browserCommand keeps the whole URL in one argument and never uses a shell', () => {
+  const url = buildClassicUrl('my-token', ['repo', 'workflow']);
+  assert.match(url, /&scopes=repo,workflow$/);
+  for (const platform of ['darwin', 'linux', 'win32']) {
+    const [cmd, args] = browserCommand(url, platform);
+    assert.equal(args.at(-1), url, platform);
+    assert.doesNotMatch(cmd, /^(cmd|sh|bash|powershell)/, platform);
+  }
+});
+
+test('readEnvAssignment drops trailing comments, and stays fast on long runs of spaces', () => {
+  assert.equal(readEnvAssignment('A_TOKEN=ghp_x   # note # more', 'A_TOKEN'), 'ghp_x');
+  assert.equal(readEnvAssignment("A_TOKEN='ghp_x'\t#note", 'A_TOKEN'), 'ghp_x');
+  assert.equal(readEnvAssignment('A_TOKEN=ghp#x', 'A_TOKEN'), 'ghp#x');
+  const start = process.hrtime.bigint();
+  readEnvAssignment(`A_TOKEN=x${' '.repeat(100000)}y`, 'A_TOKEN');
+  assert.ok(process.hrtime.bigint() - start < 1_000_000_000n);
 });
 
 test('readEnvAssignment returns literals and ignores references', () => {

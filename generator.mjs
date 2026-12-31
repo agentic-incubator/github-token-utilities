@@ -3,13 +3,13 @@
 import os from 'os';
 import path from 'path';
 import fs from 'fs';
-import { spawn } from 'child_process';
 import readline from 'readline';
 import {
   DEFAULT_SCOPES,
   FINE_GRAINED_MAX_DAYS,
   buildClassicUrl,
   buildFineGrainedUrl,
+  openBrowser,
   parsePermissions,
   tokenType,
   validateTokenName,
@@ -403,22 +403,6 @@ async function selectPermissions() {
     } catch (error) {
       console.log(`❌ ${error.message}\n`);
     }
-  }
-}
-
-function openBrowser(url) {
-  const platform = os.platform();
-  const [cmd, args] =
-    platform === 'darwin' ? ['open', [url]]
-      : platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
-        : ['xdg-open', [url]];
-  try {
-    const child = spawn(cmd, args, { stdio: 'ignore', detached: true });
-    child.on('error', () => {});
-    child.unref();
-    return true;
-  } catch {
-    return false;
   }
 }
 

@@ -4,7 +4,6 @@ import os from 'os';
 import path from 'path';
 import fs from 'fs';
 import readline from 'readline';
-import { spawn } from 'child_process';
 import {
   DEFAULT_SCOPES,
   ENV_FORMATS,
@@ -18,6 +17,7 @@ import {
   isFileLoaded,
   isSafeEnvValue,
   maskToken,
+  openBrowser,
   readClipboard,
   readEnvAssignment,
   isRevocable,
@@ -205,21 +205,6 @@ function loaderPath(file, home, format) {
   if (!file.startsWith(home)) return file;
   const rel = file.slice(home.length).replace(/^[\\/]/, '');
   return format === 'powershell' ? `$HOME\\${rel.replace(/\//g, '\\')}` : `$HOME/${rel}`;
-}
-
-function openBrowser(url) {
-  const [cmd, args] =
-    process.platform === 'darwin' ? ['open', [url]]
-      : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
-        : ['xdg-open', [url]];
-  try {
-    const child = spawn(cmd, args, { stdio: 'ignore', detached: true });
-    child.on('error', () => {});
-    child.unref();
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function parseScopeList(value) {

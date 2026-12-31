@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- On Windows, the "new token" page opens with all of your choices filled in. The link went through `cmd`, which can
+  cut it off at the first `&`.
+- Reading a secrets file stays fast when a line has a very long run of spaces.
+
 ## [3.4.0] - 2026-09-24
 
 ### Added
