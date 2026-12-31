@@ -2,7 +2,7 @@
 // Pure functions are exported for tests; only verifyToken() touches the network (via gh).
 
 import fs from 'fs';
-import { execFileSync } from 'child_process';
+import { execFileSync, spawn } from 'child_process';
 
 // Every GitHub CLI call goes through gh(). GTU_GH_SHIM (a path to a Node script) replaces the
 // real gh; the test suite uses it so the same fake works on Windows, where a .cmd stand-in
@@ -354,7 +354,8 @@ export function readEnvRaw(content, key, format = 'sh') {
   for (const line of content.split(/\r?\n/)) {
     const match = line.match(spec.value(key));
     if (!match) continue;
-    let raw = match[1].replace(/\s+#.*$/, '').trim();
+    const comment = match[1].search(/\s#/);
+    let raw = (comment === -1 ? match[1] : match[1].slice(0, comment)).trim();
     if (/^(['"]).*\1$/.test(raw)) raw = raw.slice(1, -1);
     value = raw;
   }
@@ -501,6 +502,27 @@ export function clipboardCommands(platform = process.platform, env = process.env
   commands.push({ read: ['xclip', ['-selection', 'clipboard', '-o']], clear: ['xclip', ['-selection', 'clipboard', '-i']] });
   commands.push({ read: ['xsel', ['--clipboard', '--output']], clear: ['xsel', ['--clipboard', '--clear']] });
   return commands;
+}
+
+// The command that opens `url` in the default browser. Windows uses rundll32, not
+// `cmd /c start`: cmd reads the & between URL parameters as the end of the command.
+export function browserCommand(url, platform = process.platform) {
+  if (platform === 'darwin') return ['open', [url]];
+  if (platform === 'win32') return ['rundll32', ['url.dll,FileProtocolHandler', url]];
+  return ['xdg-open', [url]];
+}
+
+// Best effort: the commands always print the URL too.
+export function openBrowser(url, { platform = process.platform, run = spawn } = {}) {
+  const [cmd, args] = browserCommand(url, platform);
+  try {
+    const child = run(cmd, args, { stdio: 'ignore', detached: true });
+    child.on('error', () => {});
+    child.unref();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // Returns { text, clear } where clear() empties the clipboard, or null when no clipboard
