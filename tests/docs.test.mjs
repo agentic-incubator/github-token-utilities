@@ -45,9 +45,10 @@ function anchors(file) {
   return result;
 }
 
-test('only README.md lives at the root; docs/ files have uppercase names', () => {
-  const root = fs.readdirSync(ROOT).filter((f) => f.endsWith('.md'));
-  assert.deepEqual(root, ['README.md']);
+test('only README.md and the agent rules live at the root; docs/ files have uppercase names', () => {
+  const root = fs.readdirSync(ROOT).filter((f) => f.endsWith('.md')).sort();
+  // AI coding tools look for AGENTS.md and CLAUDE.md at the root only.
+  assert.deepEqual(root, ['AGENTS.md', 'CLAUDE.md', 'README.md']);
   for (const f of fs.readdirSync(path.join(ROOT, 'docs')).filter((x) => x.endsWith('.md'))) {
     assert.match(f, /^[A-Z0-9-]+\.md$/, `docs/${f} should be uppercase (e.g. GENERATE.md)`);
   }
